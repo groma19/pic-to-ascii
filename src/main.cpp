@@ -2,6 +2,9 @@
 #include <iostream>
 
 int main() {
+    const char    ASCII_CHARS[] = "@%#*+=-:. ";
+    constexpr int NUM_CHARS     = sizeof(ASCII_CHARS) - 1;
+
     int width, height, channels;
 
     unsigned char *image = stbi_load("../assets/test_img.jpg", &width, &height, &channels, 0);
@@ -11,24 +14,29 @@ int main() {
         return 1;
     }
 
-    std::cout << "Successfully loaded image!\n";
-    std::cout << "Width: " << width << ", Height: " << height << ", Channels: " << channels << "\n";
+    int targetWidth{256};
+    int aspectRatio{width / targetWidth};
+    int targetHeight{height / aspectRatio / 2};
 
-    int x{10};
-    int y{20};
+    for (int h = 0; h < targetHeight; h++) {
+        for (int w = 0; w < targetWidth; w++) {
+            int srcW{w * aspectRatio};
+            int srcH{h * aspectRatio * 2};
 
-    int idx{(y * width + x) * channels};
-    std::cout << "idx: " << idx << "\n";
+            int srcIdx{(srcH * width + srcW) * channels};
 
-    unsigned char r{image[idx]};
-    unsigned char g{image[idx + 1]};
-    unsigned char b{image[idx + 2]};
-    unsigned char gray = static_cast<unsigned char>((r + g + b) / 3);
+            unsigned char r{image[srcIdx]};
+            unsigned char g{image[srcIdx + 1]};
+            unsigned char b{image[srcIdx + 2]};
+            unsigned char gray = static_cast<unsigned char>((r + g + b) / 3);
 
-    std::cout << "r: " << (int)r << "\n";
-    std::cout << "g: " << (int)g << "\n";
-    std::cout << "b: " << (int)b << "\n";
-    std::cout << "gray: " << (int)gray << "\n";
+            int  cIdx{gray * (NUM_CHARS - 1) / 255};
+            char c{ASCII_CHARS[cIdx]};
+            std::cout << c;
+        }
+
+        std::cout << "\n";
+    }
 
     return 0;
 }
