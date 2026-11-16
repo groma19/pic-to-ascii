@@ -1,13 +1,20 @@
 #include "stb_image.h"
 #include <iostream>
 
-int main() {
+int main(int argc, char *argv[]) {
+    if (argc < 2) {
+        std::cerr << "Usage: " << argv[0] << " <path_to_img>\n";
+        return 1;
+    }
+
+    const char *imgPath{argv[1]};
+
     const char    ASCII_CHARS[] = "@%#*+=-:. ";
     constexpr int NUM_CHARS     = sizeof(ASCII_CHARS) - 1;
 
     int width, height, channels;
 
-    unsigned char *image = stbi_load("../assets/test_img.jpg", &width, &height, &channels, 0);
+    unsigned char *image = stbi_load(imgPath, &width, &height, &channels, 0);
 
     if (!image) {
         std::cerr << "Failed to load image.\n";
